@@ -8,13 +8,22 @@ else
 endif
 
 MAIN = main
-OBJS = main.c
+OBJS = main.o util.o cQueue.o
 FILES = answers.txt guesses.txt
 
 all : $(MAIN) $(FILES)
 
 $(MAIN) : $(OBJS)
 	$(CC) $(CFLAGS) -o $(MAIN) $(OBJS)
+
+main.o : main.c util.h cQueue.h
+	$(CC) $(CFLAGS) -c main.c
+
+util.o : util.c util.h
+	$(CC) $(CFLAGS) -c util.c
+
+cQueue.o : cQueue.c cQueue.h
+	$(CC) $(CFLAGS) -c cQueue.c
 
 answers.txt :
 	curl -s -O https://everydle.jakeo.dev/answers.txt
