@@ -1,0 +1,29 @@
+{
+  "name": "everydle-optimized",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "node src/index.ts",
+    "prepare": "pnpm run update-words",
+    "update-words": "curl -s --output-dir src -OO https://everydle.jakeo.dev/{answers.txt,guesses.txt}",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.25.1",
+  "type": "module",
+  "devDependencies": {
+    "@tsconfig/node-lts": "^26.0.1",
+    "@tsconfig/node-ts": "^23.6.5",
+    "@types/node": "^26.6.11"
+  }
+}
