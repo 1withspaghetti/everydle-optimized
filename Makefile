@@ -4,7 +4,7 @@ CC = gcc
 ifeq ($(MODE),debug)
     CFLAGS = -Wall -pedantic -g
 else
-    CFLAGS = -Wall -pedantic
+    CFLAGS = -Wall -pedantic -O3
 endif
 
 MAIN = main

@@ -8,6 +8,7 @@
 
 void getmask(u_int32_t *mask, char *word);
 void applymask(u_int32_t *target, u_int32_t *candidate);
+int score(u_int32_t *curr_target);
 void printmask(u_int32_t *mask);
 off_t fsize(const char *filename);
 
@@ -80,7 +81,8 @@ int main()
     memcpy(curr_target_mask, target_mask, WL * sizeof(u_int32_t));
 
     // Testing with a few candidates to make sure masks are applied correctly
-    for (int i = 0; i < 10000; i += 1000)
+    // Full loop of all 41k values takes ~1ms
+    for (int i = 0; i < candidate_len; i += 100)
     {
         printf("Applying mask of %.*s\n", WL, &candidates[i * WL]);
         printmask(&candidate_masks[i * WL]);
@@ -90,7 +92,7 @@ int main()
         printf("Resulting mask:\n");
         printmask(curr_target_mask);
 
-        printf("\n");
+        printf("Score: %d\n\n", score(curr_target_mask));
     }
 
     return 0;
@@ -112,6 +114,17 @@ void applymask(u_int32_t *target, u_int32_t *candidate)
     {
         target[i] &= ~candidate[i];
     }
+}
+
+// The number of remaining bits that have yet to be fulfilled (set to 0), lower is better
+int score(u_int32_t *curr_target)
+{
+    int sum = 0;
+    for (int i = 0; i < WL; i++)
+    {
+        sum += __builtin_popcount(curr_target[i]);
+    }
+    return sum;
 }
 
 void printmask(u_int32_t *mask)
