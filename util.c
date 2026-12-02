@@ -27,7 +27,7 @@ word_mask assemble_target_mask(char *target_file)
 }
 
 // Reads from the file and returns a pointer to a newly allocated array with all the masks
-word_mask *assemble_candidate_masks(char *target_file, int *len)
+void assemble_candidate_masks(char *target_file, word_mask **candidates, word_frequencies *frequencies, int *len)
 {
     struct stat st;
     if (stat(target_file, &st) != 0)
@@ -38,7 +38,8 @@ word_mask *assemble_candidate_masks(char *target_file, int *len)
 
     int estimate_num = (st.st_size + 1) / (WL + 1); // Add extra newline for EOF and then divide by word length plus newline
 
-    word_mask *candidates = malloc(estimate_num * sizeof(word_mask));
+    *candidates = malloc(estimate_num * sizeof(word_mask));
+    memset(frequencies, 0, sizeof(word_frequencies));
 
     FILE *fp = fopen(target_file, "r");
     if (fp == NULL)
@@ -53,8 +54,12 @@ word_mask *assemble_candidate_masks(char *target_file, int *len)
     {
         for (int i = 0; i < WL; i++)
         {
+            int l = line[i] - 'A';
             // Assemble each mask with the bit of the letter it supplies
-            candidates[num].mask[i] = 0b1 << (line[i] - 'A');
+            (*candidates)[num]
+                .mask[i] = 0b1 << l;
+            // Update the frequency
+            frequencies->freq[i][l]++;
         }
         num++;
     }
@@ -67,8 +72,6 @@ word_mask *assemble_candidate_masks(char *target_file, int *len)
         printf("Error: Detected %d words but only read %d\n", estimate_num, num);
         exit(1);
     }
-
-    return candidates;
 }
 
 void apply_mask(word_mask *target, word_mask *candidate)
@@ -80,7 +83,7 @@ void apply_mask(word_mask *target, word_mask *candidate)
 }
 
 // The number of remaining bits that have yet to be fulfilled (set to 0), lower is better
-int score(word_mask *target)
+int score_mask(word_mask *target)
 {
     int sum = 0;
     for (int i = 0; i < WL; i++)
@@ -94,7 +97,7 @@ void print_mask(word_mask *mask)
 {
     for (int i = 0; i < WL; i++)
     {
-        for (int b = 0; b < sizeof(u_int32_t) * 8; b++)
+        for (int b = 0; b < AL; b++)
         {
             printf(((mask->mask[i] >> (sizeof(u_int32_t) * 8 - 1 - b)) & 0b1) ? "1" : "0");
         }
@@ -106,13 +109,62 @@ void print_mask_word(word_mask *mask)
 {
     for (int i = 0; i < WL; i++)
     {
-        for (int b = 0; b < sizeof(u_int32_t) * 8; b++)
+        printf("%c", 'A' + bit_index(mask->mask[i]));
+    }
+}
+
+// Returns the index of the enabled bit, assuming there is exactly one bit enabled
+int bit_index(u_int32_t letter_mask)
+{
+    for (int b = 0; b < sizeof(u_int32_t) * 8; b++)
+    {
+        if (letter_mask & 0b1)
         {
-            if ((mask->mask[i] >> b) & 0b1)
-            {
-                printf("%c", 'A' + (char)b);
-                break;
-            }
+            return b;
+        }
+        letter_mask = letter_mask >> 1;
+    }
+    return 32;
+}
+
+void print_frequencies(word_frequencies *frequencies)
+{
+    // Table header
+    printf("    |");
+    for (int l = 0; l < AL; l++)
+        printf(" %4c", 'A' + (char)l);
+    printf("\n");
+    // Splitter
+    printf("----+");
+    for (int l = 0; l < AL; l++)
+        printf("-----");
+    printf("\n");
+    // Rows
+    for (int i = 0; i < WL; i++)
+    {
+        printf("%3i |", i);
+        for (int l = 0; l < AL; l++)
+        {
+            printf(" %4i", frequencies->freq[i][l]);
+        }
+        printf("\n");
+    }
+}
+
+// Returns a score (lower is better) of the candidate based on the current target and frequencies.
+int score_candidate(word_mask *candidate, word_mask *curr_target, word_frequencies *frequencies)
+{
+    int sum = 0;
+    for (int i = 0; i < WL; i++)
+    {
+        if (curr_target->mask[i] & candidate->mask[i])
+        {
+            sum += frequencies->freq[i][bit_index(candidate->mask[i])];
+        }
+        else
+        {
+            sum += 2 << 16; // Large than any other frequency, so candidates that repeat information are considered last
         }
     }
+    return sum;
 }

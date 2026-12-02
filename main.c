@@ -2,6 +2,8 @@
 #include <sys/types.h>
 #include "util.h"
 
+#define MAX_GUESSES 50
+
 int main()
 {
 
@@ -9,33 +11,86 @@ int main()
 
     word_mask target_mask = assemble_target_mask("answers.txt");
 
-    printf("Target Mask:\n");
-    print_mask(&target_mask);
-    printf("\n");
-
     // Assemble candidate mask array
 
     int candidate_len = 0;
-    word_mask *candidates = assemble_candidate_masks("answers.txt", &candidate_len);
-    printf("Parsed %d candidates\n\n", candidate_len);
+    word_mask *candidates;
+    word_frequencies frequencies;
+    assemble_candidate_masks("answers.txt", &candidates, &frequencies, &candidate_len);
 
-    // Testing with a few candidates to make sure masks are applied correctly
-    // Full loop of all 41k values takes ~1ms
+    printf("Parsed %d candidates\n\n", candidate_len);
+    printf("Frequencies:\n");
+    print_frequencies(&frequencies);
+    printf("\n");
+
     word_mask curr_target_mask;
     memcpy(&curr_target_mask, &target_mask, sizeof(word_mask));
-    for (int i = 0; i < candidate_len; i += 100)
+    int curr_target_score = score_mask(&curr_target_mask);
+
+    printf("Target mask (with %d remaining):\n", curr_target_score);
+    print_mask(&curr_target_mask);
+    printf("\n");
+
+    int num_words = 0;
+    int guesses[MAX_GUESSES] = {0};
+    while (curr_target_score > 0)
     {
-        printf("Applying mask of ");
-        print_mask_word(&candidates[i]);
+        int best_i = 0;
+        int best_score = score_candidate(&candidates[0], &curr_target_mask, &frequencies);
+        int tied = 0;
+        for (int c = 1; c < candidate_len; c++)
+        {
+            int score = score_candidate(&candidates[c], &curr_target_mask, &frequencies);
+            if (score < best_score)
+            {
+                best_score = score;
+                best_i = c;
+                tied = 0;
+            }
+            else if (score == best_score)
+            {
+                tied++;
+            }
+            // if (score <= best_score)
+            // {
+            //     best_score = score;
+            //     best_i = c;
+            //     if (score == best_score)
+            //     {
+            //         tied++;
+            //     }
+            //     else
+            //     {
+            //         tied = 0;
+            //     }
+            // }
+        }
+        printf("Found best candidate ");
+        print_mask_word(&candidates[best_i]);
+        printf(" [%d] with score %d", best_i, best_score);
+        if (tied > 0)
+            printf(" (tied with %d others)", tied);
         printf("\n");
-        print_mask(&candidates[i]);
 
-        apply_mask(&curr_target_mask, &candidates[i]);
+        apply_mask(&curr_target_mask, &candidates[best_i]);
+        curr_target_score = score_mask(&curr_target_mask);
 
-        printf("Resulting mask:\n");
+        guesses[num_words] = best_i;
+        num_words++;
+
+        printf("New target mask (with %d remaining after %d guesses):\n", curr_target_score, num_words);
         print_mask(&curr_target_mask);
+        printf("\n");
 
-        printf("Score: %d\n\n", score(&curr_target_mask));
+        if (num_words > 50)
+            break;
+    }
+
+    printf("The %d used words got a score of %d (lower is better, 0 is perfect):\n", num_words, curr_target_score);
+    for (int i = 0; i < num_words; i++)
+    {
+        print_mask_word(&candidates[guesses[i]]);
+        printf("\n");
     }
 
     return 0;
