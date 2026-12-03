@@ -86,12 +86,23 @@ int main()
             break;
     }
 
-    printf("The %d used words got a score of %d (lower is better, 0 is perfect):\n", num_words, curr_target_score);
+    printf("The %d used words got a score of %d (lower is better, 0 is perfect):\n\n", num_words, curr_target_score);
     for (int i = 0; i < num_words; i++)
     {
         print_mask_word(&candidates[guesses[i]]);
         printf("\n");
     }
+
+    printf("\nPaste this into your the browser console of https://everydle.jakeo.dev/play to use them:\n\n");
+    printf("(async()=>{let w=(t)=>new Promise(r=>setTimeout(r,t)),e=(key)=>window.dispatchEvent(new KeyboardEvent('keydown',{key}));for(let i of [");
+    for (int i = 0; i < num_words; i++)
+    {
+        printf("'");
+        print_mask_word(&candidates[guesses[i]]);
+        printf("',");
+    }
+    printf("]){i.split('').forEach(e);await w(100);e('Enter');await w(100)}})()");
+    printf("\n");
 
     return 0;
 }

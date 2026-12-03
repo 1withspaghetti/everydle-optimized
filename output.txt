@@ -361,6 +361,7 @@ New target mask (with 0 remaining after 43 guesses):
 00000000000000000000000000
 
 The 43 used words got a score of 0 (lower is better, 0 is perfect):
+
 NYMPH
 INBOX
 ETHIC
@@ -404,3 +405,7 @@ KNELT
 QUASH
 RIVAL
 MIDST
+
+Paste this into your the browser console of https://everydle.jakeo.dev/play to use them:
+
+(async()=>{let w=(t)=>new Promise(r=>setTimeout(r,t)),e=(key)=>window.dispatchEvent(new KeyboardEvent('keydown',{key}));for(let i of ['NYMPH','INBOX','ETHIC','ABYSS','OFFAL','USURP','PIZZA','GECKO','FUNGI','WHIFF','DATUM','TWANG','BLOWN','HOWDY','SPECK','LIGHT','SCREW','CRUMB','VALVE','ZESTY','JOKER','AMPLE','ADOBE','RAJAH','MAXIM','FJORD','BAYOU','PIQUE','BANJO','OZONE','PROXY','VINYL','WALTZ','SQUAT','YOUTH','SKIER','AGAIN','EVOKE','OXIDE','KNELT','QUASH','RIVAL','MIDST',]){i.split('').forEach(e);await w(100);e('Enter');await w(100)}})()
