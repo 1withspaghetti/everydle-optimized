@@ -16,7 +16,7 @@ int main()
     int candidate_len = 0;
     word_mask *candidates;
     word_frequencies frequencies;
-    assemble_candidate_masks("answers.txt", &candidates, &frequencies, &candidate_len);
+    assemble_candidate_masks("guesses.txt", &candidates, &frequencies, &candidate_len);
 
     printf("Parsed %d candidates\n\n", candidate_len);
     printf("Frequencies:\n");
@@ -90,10 +90,10 @@ int main()
     for (int i = 0; i < num_words; i++)
     {
         print_mask_word(&candidates[guesses[i]]);
-        printf("\n");
+        printf(" ");
     }
 
-    printf("\nPaste this into your the browser console of https://everydle.jakeo.dev/play to use them:\n\n");
+    printf("\n\nPaste this into your the browser console of https://everydle.jakeo.dev/play to use them:\n\n");
     printf("(async()=>{let w=(t)=>new Promise(r=>setTimeout(r,t)),e=(key)=>window.dispatchEvent(new KeyboardEvent('keydown',{key}));for(let i of [");
     for (int i = 0; i < num_words; i++)
     {

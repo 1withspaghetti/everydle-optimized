@@ -163,7 +163,15 @@ int score_candidate(word_mask *candidate, word_mask *curr_target, word_frequenci
         }
         else
         {
-            sum += 2 << 16; // Large than any other frequency, so candidates that repeat information are considered last
+            sum += 2 << 16;
+
+            // sum += __builtin_popcount(curr_target->mask[i]);
+
+            // for (int l = 0; l < AL; l++)
+            // {
+            //     if (curr_target->mask[i] & (0b1 << l))
+            //         sum += frequencies->freq[i][l];
+            // }
         }
     }
     return sum;
